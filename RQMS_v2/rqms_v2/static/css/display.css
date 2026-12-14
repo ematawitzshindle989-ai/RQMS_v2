@@ -1,0 +1,149 @@
+/* Waiting-area display: one wayfinding "sign" per room, readable from across the room. */
+
+:root {
+  --room: #0b1f33;        /* viewing-room navy */
+  --sign: #12304d;
+  --sign-line: #24486b;
+  --text: #e6f1fa;
+  --text-soft: #9fb6cc;
+  --glow: #5ce1e6;        /* light-box glow: the queue numbers */
+  --alarm: #e53935;
+  --font-sign: "Bahnschrift", "DIN Alternate", "DIN 2014", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--room);
+  color: var(--text);
+  font-family: var(--font-sign);
+  display: flex;
+  flex-direction: column;
+}
+
+.display-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 1.25rem 2.5rem;
+  border-bottom: 1px solid var(--sign-line);
+}
+.display-head h1 { margin: 0; font-size: clamp(1.6rem, 2.6vw, 2.6rem); font-weight: 700; letter-spacing: 0.02em; }
+.display-head p { margin: 0.2rem 0 0; color: var(--text-soft); font-size: clamp(1rem, 1.4vw, 1.4rem); }
+.display-clock { display: grid; justify-items: end; gap: 0.15rem; font-variant-numeric: tabular-nums; }
+.display-clock [data-date] { color: var(--text-soft); font-size: clamp(0.95rem, 1.2vw, 1.2rem); }
+.display-clock [data-clock] { font-size: clamp(2rem, 3.4vw, 3.4rem); font-weight: 600; }
+
+.alarm {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); gap: 0.8rem;
+  background: #8e211f; color: #fff; padding: 0.8rem 2.5rem;
+}
+.alarm[hidden] { display: none; }
+.alarm p { margin: 0.35rem 0 0; font-size: clamp(1rem, 1.4vw, 1.35rem); }
+.service-alert { border-left: 5px solid #ffc34d; padding-left: 0.9rem; }
+.service-alert strong, .department-alert { font-size: clamp(1.1rem, 1.6vw, 1.6rem); }
+
+.display-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 30vw);
+  gap: 1.25rem;
+  padding: 1.25rem 2.5rem;
+}
+
+.queue-area { min-width: 0; }
+.signs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  gap: 1.25rem;
+  align-content: start;
+}
+.display-side { min-width: 0; display: flex; flex-direction: column; gap: 1rem; }
+.service-status, .upcoming {
+  background: var(--sign); border: 1px solid var(--sign-line); border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+.service-status h2, .upcoming h2 { margin: 0 0 0.7rem; font-size: clamp(1.2rem, 1.7vw, 1.7rem); }
+.service-status ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.status-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; }
+.status-badge { color: var(--glow); font-size: clamp(0.75rem, 0.9vw, 0.95rem); text-align: right; }
+.status-badge[data-status="EMERGENCY IN PROGRESS"] { color: #ff9e9b; }
+.status-badge[data-status="TEMPORARILY UNAVAILABLE"] { color: #ffc34d; }
+.upcoming { flex: 1; min-height: 10rem; overflow: auto; }
+.upcoming-queue + .upcoming-queue { border-top: 1px solid var(--sign-line); margin-top: 0.8rem; padding-top: 0.8rem; }
+.upcoming-queue h3 { margin: 0 0 0.35rem; color: var(--text-soft); font-size: 1rem; }
+.upcoming table { width: 100%; border-collapse: collapse; text-align: left; }
+.upcoming th { color: var(--text-soft); font-size: 0.75rem; font-weight: 500; }
+.upcoming td, .upcoming th { padding: 0.3rem 0.2rem; }
+.upcoming td { border-top: 1px solid var(--sign-line); font-size: clamp(0.9rem, 1vw, 1.05rem); }
+.upcoming-code { color: var(--glow); font-weight: 700; white-space: nowrap; }
+.upcoming-position { text-align: right; font-variant-numeric: tabular-nums; }
+#upcomingEmpty { color: var(--text-soft); }
+
+.sign {
+  min-width: 0;
+  background: var(--sign);
+  border: 1px solid var(--sign-line);
+  border-top: 6px solid var(--sign-line);
+  border-radius: 6px;
+  padding: 1.1rem 1.4rem 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+  container-type: inline-size;
+}
+.sign.is-active { border-top-color: var(--glow); }
+.sign.is-emergency { border-top-color: var(--alarm); }
+.sign h2 { margin: 0; font-size: clamp(1.4rem, 2vw, 2rem); font-weight: 600; }
+.sign .label { margin: 0.4rem 0 0; color: var(--text-soft); font-size: clamp(0.95rem, 1.2vw, 1.2rem); }
+.sign .code {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(1.6rem, 11cqi, 5.5rem);  /* fit full date-based queue codes */
+  white-space: nowrap;
+  font-weight: 700;
+  line-height: 0.95;
+  color: var(--glow);
+  font-variant-numeric: tabular-nums;
+}
+.sign .code.is-empty { color: var(--sign-line); }
+.sign .next { margin: 0.3rem 0 0; font-size: clamp(1.1rem, 1.6vw, 1.6rem); color: var(--text); font-variant-numeric: tabular-nums; }
+.sign .next span { color: var(--text-soft); }
+.sign .room-alert { color: #ff9e9b; font-size: 1.1rem; margin: 0; }
+
+/* The one moment of motion: the sign that just called a number lights up. */
+.sign.is-calling { animation: call-glow 1.2s ease-in-out 5; }
+@keyframes call-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(92, 225, 230, 0); }
+  50% { box-shadow: 0 0 0 6px rgba(92, 225, 230, 0.55), 0 0 60px rgba(92, 225, 230, 0.35); }
+}
+
+.display-foot {
+  padding: 0.9rem 2.5rem; border-top: 1px solid var(--sign-line);
+  color: var(--text-soft); font-size: clamp(1rem, 1.3vw, 1.3rem);
+  display: flex; justify-content: space-between; gap: 1rem;
+}
+
+.start-overlay {
+  position: fixed; inset: 0; background: rgba(11, 31, 51, 0.94);
+  display: grid; place-items: center; text-align: center; z-index: 10;
+}
+.start-overlay[hidden] { display: none; }
+.start-overlay button {
+  font: inherit; font-size: 1.6rem; font-weight: 600; cursor: pointer;
+  padding: 1rem 2.5rem; border-radius: 6px; border: 0;
+  background: var(--glow); color: var(--room);
+}
+.start-overlay p { color: var(--text-soft); font-size: 1.2rem; max-width: 36ch; }
+.start-overlay button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+
+.offline { color: #ffc34d; }
+
+@media (max-width: 850px) {
+  .display-layout { grid-template-columns: 1fr; }
+  .upcoming { max-height: 40vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign.is-calling { animation: none; border-top-color: var(--glow); }
+}

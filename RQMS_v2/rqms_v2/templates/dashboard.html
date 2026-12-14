@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Queue{% endblock %}
+{% block content %}
+<div class="desk">
+  <aside class="room-rail" aria-label="Rooms">
+    <div class="rail-head">
+      <h2>Rooms</h2>
+      <span id="railSummary"></span>
+    </div>
+    <ul class="room-list" id="roomList"></ul>
+    <section class="emergency-box" aria-labelledby="emergencyHeading">
+      <h3 id="emergencyHeading">Emergencies</h3>
+      <ul id="emergencyList"></ul>
+      <p class="none" id="emergencyNone">No emergency in progress.</p>
+      <button type="button" class="btn btn-danger-outline btn-small" id="declareEmergency">Declare department emergency</button>
+    </section>
+  </aside>
+
+  <section aria-labelledby="roomTitle">
+    <header class="desk-head">
+      <div>
+        <h1 id="roomTitle">Queue</h1>
+        <p id="roomMeta"></p>
+      </div>
+      <div class="desk-actions">
+        <label class="check"><input type="checkbox" id="speakToggle"> Announce calls on this PC</label>
+        <button type="button" class="btn btn-primary" id="registerButton">Register patient</button>
+      </div>
+    </header>
+
+    <div class="now-panel is-idle" id="nowPanel" aria-live="polite"></div>
+
+    <div class="stats-strip" id="statsStrip"></div>
+
+    <div class="table-wrap">
+      <table class="data">
+        <caption class="sr-only">Patients in the queue</caption>
+        <thead>
+          <tr>
+            <th class="right">Place</th>
+            <th>Queue no.</th>
+            <th>Patient</th>
+            <th>Service</th>
+            <th>Room</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th class="right">Waited</th>
+            <th>SMS</th>
+            <th><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="queueBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<dialog id="registerDialog" aria-labelledby="registerTitle">
+  <form method="dialog" id="registerForm" novalidate>
+    <div class="dialog-head">
+      <h2 id="registerTitle">Register patient</h2>
+      <p>The ticket prints as soon as you register.</p>
+    </div>
+    <div class="dialog-body form-grid">
+      <label class="wide">Patient name
+        <input name="patientName" required maxlength="100" autocomplete="off">
+      </label>
+      <label>Birth date <span class="hint">optional</span>
+        <input type="date" name="birthDate">
+      </label>
+      <label>Service
+        <select name="serviceId" required></select>
+      </label>
+      <label>Room
+        <select name="roomId" required></select>
+      </label>
+      <label>Priority
+        <select name="priority">
+          <option value="Regular">Regular</option>
+          <option value="Priority">Priority (senior, PWD, pregnant)</option>
+          <option value="Emergency">Emergency</option>
+        </select>
+      </label>
+      <label id="reasonField" hidden>Priority reason
+        <select name="priorityReason"></select>
+      </label>
+      <label class="wide">Mobile number <span class="hint">optional, for SMS updates</span>
+        <input name="mobileNo" inputmode="tel" placeholder="0917 123 4567" maxlength="16" autocomplete="off">
+      </label>
+      <label class="check wide"><input type="checkbox" name="smsOptIn"> The patient agrees to receive SMS updates about this visit</label>
+      <p class="field-error wide" id="registerError" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" value="register">Register and print ticket</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="noteDialog" aria-labelledby="noteTitle">
+  <form method="dialog" id="noteForm">
+    <div class="dialog-head"><h2 id="noteTitle">Add a note</h2><p id="noteHelp"></p></div>
+    <div class="dialog-body">
+      <label>Note <span class="hint">optional</span>
+        <input name="note" maxlength="120" autocomplete="off">
+      </label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Back</button>
+      <button type="submit" class="btn btn-primary" id="noteConfirm" value="ok">Confirm</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="roomDialog" aria-labelledby="roomDialogTitle">
+  <form method="dialog" id="roomForm">
+    <div class="dialog-head"><h2 id="roomDialogTitle">Change room</h2><p>The patient keeps their place in line.</p></div>
+    <div class="dialog-body">
+      <label>New room <select name="roomId"></select></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Back</button>
+      <button type="submit" class="btn btn-primary" value="ok">Move patient</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/announcer.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

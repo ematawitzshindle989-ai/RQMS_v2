@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <title>Now serving | {{ hospital_name }} {{ department_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/display.css') }}">
+</head>
+<body>
+  <header class="display-head">
+    <div>
+      <h1>{{ hospital_name }}</h1>
+      <p>{{ department_name }}</p>
+    </div>
+    <div class="display-clock" aria-hidden="true">
+      <span data-date></span>
+      <span data-clock></span>
+    </div>
+  </header>
+
+  <div class="alarm" id="alarm" role="alert" aria-live="assertive" hidden></div>
+
+  <main class="display-layout">
+    <section class="queue-area" aria-label="Current queues">
+      <div class="signs" id="signs" aria-live="polite"></div>
+    </section>
+    <aside class="display-side">
+      <section class="service-status" aria-labelledby="serviceStatusHeading">
+        <h2 id="serviceStatusHeading">Service status</h2>
+        <ul id="serviceStatuses"></ul>
+      </section>
+      <section class="upcoming" aria-labelledby="upcomingHeading">
+        <h2 id="upcomingHeading">Upcoming patients</h2>
+        <div id="upcomingQueues"></div>
+        <p id="upcomingEmpty" hidden>No patients are waiting.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="display-foot">
+    <span>Please wait for your queue number. Have your ticket ready.</span>
+    <span id="connection"></span>
+  </footer>
+
+  <div class="start-overlay" id="startOverlay">
+    <div>
+      <button type="button" id="startButton">Start display</button>
+      <p>Click once so the screen can play voice announcements. Leave this window open on the waiting-area monitor.</p>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/announcer.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/display.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Administration</h1>
+    <p>Accounts, shifts, rooms and services, SMS, and the audit trail.</p>
+  </div>
+</div>
+
+<div class="tabs" role="tablist" id="adminTabs">
+  <button type="button" role="tab" aria-selected="true" data-tab="accounts">Accounts</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="assignments">Shifts</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="catalog">Rooms and services</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="sms">SMS</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="activity">Activity log</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="signins">Sign-ins</button>
+</div>
+
+<section data-panel="accounts">
+  <div class="panel">
+    <h2>Add a staff account</h2>
+    <form class="inline-form" id="createAccountForm" novalidate>
+      <label>Full name <input name="fullName" required maxlength="100" autocomplete="off"></label>
+      <label>Username <input name="username" required maxlength="50" autocomplete="off"></label>
+      <label>Temporary password <input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+      <button type="submit" class="btn btn-primary">Add account</button>
+    </form>
+    <p class="muted">The person must choose their own password at first login.</p>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Last login</th><th><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody id="accountsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section data-panel="assignments" hidden>
+  <div class="panel">
+    <h2>Assign a shift</h2>
+    <form class="inline-form" id="assignmentForm" novalidate>
+      <label>Date <input type="date" name="date" required></label>
+      <label>Shift <input name="shift" list="shiftNames" required maxlength="40" placeholder="Morning (6 AM to 2 PM)"></label>
+      <datalist id="shiftNames"></datalist>
+      <label>Staff <select name="userId" required></select></label>
+      <label>Room <span class="hint">optional</span> <select name="roomId"></select></label>
+      <button type="submit" class="btn btn-primary">Save shift</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Date</th><th>Shift</th><th>Staff</th><th>Room</th><th><span class="sr-only">Remove</span></th></tr></thead>
+      <tbody id="assignmentsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section data-panel="catalog" hidden>
+  <div class="report-grid">
+    <div class="panel">
+      <h2>Rooms</h2>
+      <p class="muted">Each room has its own queue. A room with patients in line cannot be switched off.</p>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Room</th><th>Default exam</th><th class="right">Order</th><th>Active</th><th><span class="sr-only">Save</span></th></tr></thead>
+          <tbody id="roomsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Exams (services)</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Exam</th><th>Active</th><th><span class="sr-only">Save</span></th></tr></thead>
+          <tbody id="servicesBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-panel="sms" hidden>
+  <div class="panel">
+    <h2>SMS modem</h2>
+    <div class="status-line" id="smsStatus"></div>
+    <form class="inline-form" id="testSmsForm" novalidate>
+      <label>Send a test SMS to <input name="mobileNo" inputmode="tel" placeholder="0917 123 4567" maxlength="16" required></label>
+      <button type="submit" class="btn">Queue test SMS</button>
+    </form>
+  </div>
+  <div class="toolbar">
+    <label>Show
+      <select id="smsFilter">
+        <option value="">All messages</option><option>Queued</option><option>Sending</option>
+        <option>Sent</option><option>Simulated</option><option>Failed</option>
+      </select>
+    </label>
+    <button type="button" class="btn" id="smsRefresh">Refresh</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Queued</th><th>Type</th><th>Queue no.</th><th>To</th><th>Message</th><th>Status</th><th class="right">Tries</th><th><span class="sr-only">Retry</span></th></tr></thead>
+      <tbody id="smsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section data-panel="activity" hidden>
+  <form class="toolbar" id="activityFilters">
+    <label>Staff <select name="userId"></select></label>
+    <label>Day <input type="date" name="date"></label>
+    <label>Activity <select name="type"></select></label>
+    <label>Shift <select name="shift"></select></label>
+    <button type="submit" class="btn">Filter</button>
+  </form>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>When</th><th>Who</th><th>Their shift</th><th>Activity</th><th>Details</th><th>Queue no.</th></tr></thead>
+      <tbody id="activityBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<section data-panel="signins" hidden>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>When</th><th>Username</th><th>Event</th><th>Computer (IP)</th></tr></thead>
+      <tbody id="signinsBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<dialog id="editAccountDialog" aria-labelledby="editAccountTitle">
+  <form method="dialog" id="editAccountForm" novalidate>
+    <div class="dialog-head"><h2 id="editAccountTitle">Edit account</h2></div>
+    <div class="dialog-body form-grid">
+      <label class="wide">Full name <input name="fullName" required maxlength="100"></label>
+      <label class="wide">Username <input name="username" required maxlength="50"></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Back</button>
+      <button type="submit" class="btn btn-primary">Save changes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="resetPasswordDialog" aria-labelledby="resetTitle">
+  <form method="dialog" id="resetPasswordForm" novalidate>
+    <div class="dialog-head"><h2 id="resetTitle">Set a temporary password</h2><p>The person is logged out everywhere and must choose a new password at next login.</p></div>
+    <div class="dialog-body">
+      <label>Temporary password <input type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password"></label>
+    </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" data-close>Back</button>
+      <button type="submit" class="btn btn-primary">Set password</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}"></script>{% endblock %}

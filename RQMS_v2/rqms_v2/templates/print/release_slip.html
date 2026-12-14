@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <title>Release slip {{ slip.queueCode }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body data-autoprint="1">
+  <div class="screen-only">
+    <button type="button" data-print>Print</button>
+    <button type="button" data-close-window>Close</button>
+  </div>
+  <article class="slip">
+    <h1>{{ hospital_name }}</h1>
+    <p class="dept">{{ department_name }}<br>Result release slip</p>
+    <p class="code">{{ slip.queueCode }}</p>
+    <dl>
+      <dt>Patient</dt><dd>{{ slip.patientName }}</dd>
+      {% if slip.hospitalNo %}<dt>Hosp. no.</dt><dd>{{ slip.hospitalNo }}</dd>{% endif %}
+      <dt>Exam</dt><dd>{{ slip.serviceName }}</dd>
+      <dt>Exam date</dt><dd>{{ slip.visitDate.strftime('%b %d, %Y') }}</dd>
+      <dt>Status</dt><dd>{{ slip.status }}</dd>
+      {% if slip.releasedAt %}
+      <dt>Released</dt><dd>{{ slip.releasedAt.strftime('%b %d, %Y %I:%M %p') }}</dd>
+      <dt>Claimed by</dt><dd>{{ slip.releasedTo }}</dd>
+      <dt>Verified by</dt><dd>{{ slip.verification }}</dd>
+      <dt>Released by</dt><dd>{{ slip.releasedBy }}</dd>
+      {% endif %}
+      {% if slip.remarks %}<dt>Remarks</dt><dd>{{ slip.remarks }}</dd>{% endif %}
+    </dl>
+    <p class="sign-line">Signature of claimant</p>
+  </article>
+  <script src="{{ url_for('static', filename='js/print.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <title>Ticket {{ ticket.queueCode }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/print.css') }}">
+</head>
+<body data-autoprint="1">
+  <div class="screen-only">
+    <button type="button" data-print>Print</button>
+    <button type="button" data-close-window>Close</button>
+  </div>
+  <article class="slip">
+    <h1>{{ hospital_name }}</h1>
+    <p class="dept">{{ department_name }}</p>
+    <p class="label">Your queue number</p>
+    <p class="code">{{ ticket.queueCode }}</p>
+    {% if ticket.priority != 'Regular' %}<p class="priority">{{ ticket.priority }} lane</p>{% endif %}
+    <dl>
+      <dt>Patient</dt><dd>{{ ticket.patientName }}</dd>
+      <dt>Exam</dt><dd>{{ ticket.serviceName }}</dd>
+      <dt>Room</dt><dd>{{ ticket.roomName }}</dd>
+      <dt>Ahead</dt><dd>{{ ticket.ahead }} patient{{ '' if ticket.ahead == 1 else 's' }}</dd>
+      <dt>Issued</dt><dd>{{ ticket.registeredAt.strftime('%b %d, %Y %I:%M %p') }}</dd>
+    </dl>
+    <p class="claim">Result claim code<strong>{{ ticket.claimCode }}</strong></p>
+    <p class="note">Keep this ticket. You need the claim code to get your result.
+      {% if ticket.smsOptIn %}We will text you when your turn is near.{% else %}Watch the screen for your number.{% endif %}</p>
+  </article>
+  <script src="{{ url_for('static', filename='js/print.js') }}"></script>
+</body>
+</html>

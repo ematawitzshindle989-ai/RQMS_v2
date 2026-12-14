@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Daily report <span id="reportDateLabel" class="muted"></span></h1>
+    <p>Waiting time runs from registration to the first call. Exam time runs from the call (or exam start) to completion.</p>
+  </div>
+  <form class="toolbar no-print" id="dayForm">
+    <label>Day <input type="date" name="date" id="reportDay"></label>
+    <button type="submit" class="btn">Show</button>
+    <button type="button" class="btn" data-print>Print</button>
+  </form>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="report-grid">
+  <section class="panel">
+    <h2>By room</h2>
+    <div class="table-wrap"><table class="data" id="byRoom"></table></div>
+  </section>
+  <section class="panel">
+    <h2>By exam</h2>
+    <div class="table-wrap"><table class="data" id="byService"></table></div>
+  </section>
+  <section class="panel">
+    <h2>By priority</h2>
+    <div class="table-wrap"><table class="data" id="byPriority"></table></div>
+  </section>
+  <section class="panel">
+    <h2>Registrations by hour</h2>
+    <div class="hourly" id="hourly" role="img" aria-label="Registrations per hour"></div>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Recently completed</h2>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Queue no.</th><th>Patient</th><th>Exam</th><th>Room</th><th>Completed</th><th class="right">Waited</th></tr></thead>
+      <tbody id="recentBody"></tbody>
+    </table>
+  </div>
+</section>
+
+{% if current_user.role == 'Admin' %}
+<section class="panel" id="monthlySection">
+  <div class="page-head">
+    <div>
+      <h2>Monthly patient report</h2>
+      <p id="monthlyLabel"></p>
+    </div>
+    <form class="toolbar no-print" id="monthlyForm">
+      <label>Month <select name="month" id="monthSelect"></select></label>
+      <label>Year <select name="year" id="yearSelect"></select></label>
+      <label>Status
+        <select name="status">
+          <option value="All">All</option><option>Waiting</option><option>On Hold</option><option>Called</option>
+          <option>Serving</option><option>Completed</option><option>Skipped</option><option>Cancelled</option>
+        </select>
+      </label>
+      <label>Search <input type="search" name="search" maxlength="100"></label>
+      <button type="submit" class="btn">Show</button>
+    </form>
+  </div>
+  <div class="report-grid">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Month</th><th class="right">Visits</th><th class="right">Completed</th></tr></thead>
+        <tbody id="monthTotals"></tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Queue no.</th><th>Patient</th><th>Registered</th><th>Exam</th><th>Status</th></tr></thead>
+        <tbody id="monthRecords"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Patients{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Patients</h1>
+    <p>Every visit registered on the chosen day. Mobile numbers are partly hidden.</p>
+  </div>
+</div>
+<form class="toolbar" id="filters">
+  <label>Day <input type="date" name="date" id="dayFilter"></label>
+  <label>Status
+    <select name="status">
+      <option value="">All statuses</option>
+      <option>Waiting</option><option>On Hold</option><option>Called</option><option>Serving</option>
+      <option>Completed</option><option>Skipped</option><option>Cancelled</option>
+    </select>
+  </label>
+  <label>Search <input type="search" name="search" maxlength="100" placeholder="Name, queue no., hospital no., room"></label>
+  <button type="submit" class="btn">Show</button>
+  <span class="muted" id="countLabel"></span>
+</form>
+<div class="table-wrap">
+  <table class="data">
+    <caption class="sr-only">Registered patients</caption>
+    <thead>
+      <tr>
+        <th>Queue no.</th><th>Patient</th><th>Hospital no.</th><th>Service</th><th>Room</th>
+        <th>Priority</th><th>Status</th><th>Registered</th><th class="right">Waited</th><th>Mobile</th><th>Result</th><th><span class="sr-only">Ticket</span></th>
+      </tr>
+    </thead>
+    <tbody id="patientsBody"></tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/patients.js') }}"></script>{% endblock %}

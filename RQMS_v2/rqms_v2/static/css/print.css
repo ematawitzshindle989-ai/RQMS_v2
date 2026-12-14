@@ -1,0 +1,36 @@
+/* 58 mm thermal printer: tickets and release slips.
+   For silent printing start Chrome/Edge with --kiosk-printing and make the
+   thermal printer the Windows default printer. */
+
+@page { size: 58mm auto; margin: 0; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 58mm;
+  font-family: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+  color: #000;
+  background: #fff;
+}
+
+.slip { width: 50mm; margin: 0 auto; padding: 3mm 0 5mm; }
+.slip h1 { margin: 0; font-size: 15pt; text-align: center; line-height: 1.1; }
+.slip .dept { margin: 1mm 0 2mm; text-align: center; font-size: 9pt; }
+.slip .label { margin: 2mm 0 0; text-align: center; font-size: 9pt; }
+.slip .code { margin: 0 0 2mm; text-align: center; font-size: 34pt; font-weight: 700; line-height: 1; letter-spacing: 0.02em; }
+.slip .priority { text-align: center; font-size: 10pt; font-weight: 700; margin: 0 0 2mm; }
+.slip dl { margin: 0; padding: 2mm 0; border-top: 1px dashed #000; border-bottom: 1px dashed #000; display: grid; grid-template-columns: auto 1fr; gap: 0.6mm 2mm; font-size: 9pt; }
+.slip dt { font-weight: 700; }
+.slip dd { margin: 0; overflow-wrap: anywhere; }
+.slip .claim { margin: 2mm 0 0; text-align: center; font-size: 9pt; }
+.slip .claim strong { display: block; font-size: 15pt; letter-spacing: 0.08em; }
+.slip .note { margin: 2mm 0 0; font-size: 8.5pt; text-align: center; line-height: 1.3; }
+.slip .sign-line { margin-top: 8mm; border-top: 1px solid #000; font-size: 8pt; text-align: center; padding-top: 1mm; }
+
+.screen-only { padding: 4mm; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; }
+.screen-only button { font: inherit; padding: 2mm 4mm; margin-right: 2mm; }
+
+@media print {
+  .screen-only { display: none; }
+}

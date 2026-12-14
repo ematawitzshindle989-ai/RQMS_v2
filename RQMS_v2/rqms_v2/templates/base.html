@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <title>{% block title %}RQMS{% endblock %} | {{ hospital_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}"
+      data-role="{{ current_user.role if current_user else '' }}"
+      data-user-id="{{ current_user.userId if current_user else '' }}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% block topbar %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('pages.dashboard_page') }}">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">RQMS</span>
+      <span class="brand-sub">{{ hospital_name }} {{ department_name }}</span>
+    </a>
+    {% if current_user and not current_user.mustChangePassword %}
+    <nav class="mainnav" aria-label="Main">
+      <a href="{{ url_for('pages.dashboard_page') }}" {% if active == 'dashboard' %}aria-current="page"{% endif %}>Queue</a>
+      <a href="{{ url_for('pages.patients_page') }}" {% if active == 'patients' %}aria-current="page"{% endif %}>Patients</a>
+      <a href="{{ url_for('pages.results_page') }}" {% if active == 'results' %}aria-current="page"{% endif %}>Results</a>
+      <a href="{{ url_for('pages.analytics_page') }}" {% if active == 'analytics' %}aria-current="page"{% endif %}>Reports</a>
+      {% if current_user.role == 'Admin' %}
+      <a href="{{ url_for('pages.admin_page') }}" {% if active == 'admin' %}aria-current="page"{% endif %}>Admin</a>
+      {% endif %}
+      <a href="{{ url_for('pages.display_page') }}" target="_blank" rel="noopener">Display screen</a>
+    </nav>
+    {% endif %}
+    <div class="userbox">
+      <span class="clock" data-clock></span>
+      {% if current_user %}
+      <details class="usermenu">
+        <summary>{{ current_user.fullName }} <span class="role">{{ current_user.role }}</span></summary>
+        <div class="menu">
+          <a href="{{ url_for('pages.change_password_page') }}">Change password</a>
+          <button type="button" data-logout>Log out</button>
+        </div>
+      </details>
+      {% endif %}
+    </div>
+  </header>
+  {% endblock %}
+
+  <main id="main" class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ui.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

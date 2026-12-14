@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" href="{{ url_for('static', filename='images/favicon.svg') }}" type="image/svg+xml">
+  <title>Log in | RQMS {{ hospital_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <main class="login-page">
+    <section class="login-visual" aria-hidden="true">
+      <p class="big">RQMS</p>
+      <p>{{ hospital_name }} {{ department_name }}: queue, patient calls, SMS updates and result release in one place.</p>
+    </section>
+    <section class="login-form-side">
+      <form class="login-card" id="loginForm" novalidate>
+        <div>
+          <h1>Welcome User!</h1>
+          <p class="muted">Log in to start your session</p>
+        </div>
+        <label>Username
+          <input type="text" name="username" autocomplete="username" required maxlength="50" autofocus>
+        </label>
+        <label>Password
+          <input type="password" name="password" autocomplete="current-password" required maxlength="128">
+        </label>
+        <p class="message" id="loginMessage" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Log in</button>
+        <p class="muted">After {{ max_failed }} wrong passwords the account locks for {{ lockout_minutes }} minutes.</p>
+      </form>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>
